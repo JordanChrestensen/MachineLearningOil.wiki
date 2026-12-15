@@ -1,10 +1,10 @@
-# Training & Dataset Pipeline (Beginner-Friendly Guide)
+# Training & Dataset Pipeline
 
 This guide explains the complete workflow for **MachineLearningOil** from scratch, starting from raw aerial photos, building a labeled dataset in **Roboflow**, converting labels into pixel masks ([`formatdata.py`](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/formatdata.py)), training the **SegFormer-B2** neural network ([`trainmodel.py`](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/trainmodel.py)), checking how well it works ([`viewmodeldata.py`](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/viewmodeldata.py) and [`testmodel.py`](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/testmodel.py)), and compiling the model so it runs at high speed on the **NVIDIA Jetson Orin Nano** ([`export_onnx.py`](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/export_onnx.py) + `trtexec --onnx=segformer_oil.onnx --saveEngine=segformer_oil.engine --fp16`).
 
 ---
 
-## Core Concepts (If You Are New to This)
+## Core Concepts
 
 Before running any code, here is how the pieces fit together:
 
