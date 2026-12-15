@@ -1,4 +1,4 @@
-# Geospatial & Mathematical Pipeline (Beginner-Friendly Guide)
+# Geospatial & Mathematical Pipeline
 
 This page explains the math behind turning a raw drone photo into a real-world GPS sampling coordinate in [`mathstuff.py`](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/mathstuff.py).
 ---
