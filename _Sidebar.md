@@ -1,0 +1,18 @@
+### Navigation
+* **[Home](Home)**
+* **[Training & Dataset Pipeline](Training-and-Dataset)**
+* **[Geospatial & Math Pipeline](Geospatial-and-Math-Pipeline)**
+* **[Simulator & Desmos](Simulator-and-Desmos)**
+* **[Edge Inference & Telemetry](Edge-Inference-and-Telemetry)**
+
+### Repository Scripts
+* [formatdata.py](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/formatdata.py)
+* [trainmodel.py](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/trainmodel.py)
+* [viewmodeldata.py](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/viewmodeldata.py)
+* [testmodel.py](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/testmodel.py)
+* [export_onnx.py](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/export_onnx.py)
+* [mathstuff.py](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/mathstuff.py)
+
+### Project Links
+* [Repository Home](https://github.com/JordanChrestensen/MachineLearningOil)
+* [Main README](https://github.com/JordanChrestensen/MachineLearningOil#readme)
