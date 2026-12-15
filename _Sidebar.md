@@ -1,6 +1,6 @@
 ### Navigation
 * **[Home](Home)**
-* **[Training & Dataset Pipeline](Training-and-Dataset)**
+* **[Training & Dataset Pipeline](https://github.com/JordanChrestensen/MachineLearningOil/wiki/Training-and-Dataset.md)**
 * **[Geospatial & Math Pipeline](Geospatial-and-Math-Pipeline)**
 * **[Simulator & Desmos](Simulator-and-Desmos)**
 * **[Edge Inference & Telemetry](Edge-Inference-and-Telemetry)**
