@@ -94,7 +94,7 @@ Open [`formatdata.py`](https://github.com/JordanChrestensen/MachineLearningOil/b
 python formatdata.py
 ```
 
-When finished, you will have binary `.png` masks corresponding to your images. *(If you open one of these masks in a standard photo viewer, it can look nearly all black because pixel values `0` and `1` are almost invisible to the human eye this is expected.)*
+When finished, you will have binary `.png` masks corresponding to your images. *(If you open one of these masks in a standard photo viewer, it can look nearly all black because pixel values `0` and `1` are almost invisible to the human eye, this is expected.)*
 
 ---
 
