@@ -63,15 +63,14 @@ Before running any code, here is how the pieces fit together:
 
 ## Step 2: Folder Setup & Converting Labels to Masks ([`formatdata.py`](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/formatdata.py))
 
-### Why This Step Exists
 Inside your downloaded Roboflow `.zip`, every image has a matching `.txt` file containing lines like:
 ```text
 0 0.412 0.531 0.448 0.540 0.435 0.582 ...
 ```
 The first number (`0`) is the class ID, and the remaining pairs are normalized `(x, y)` coordinates between `0.0` and `1.0` representing polygon corners. SegFormer cannot train directly on `.txt` coordinate lists—it needs a **mask image** of the exact same width and height as the photo where every oil pixel is `1` and every water pixel is `0`. [`formatdata.py`](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/formatdata.py) automates this conversion.
 
-### Where to Put Your Downloaded Files
-Extract your Roboflow `.zip` archive and organize your base directory (`base_dir`) like this:
+### File Architecture
+Extract Roboflow `.zip` archive and organize your base directory (`base_dir`) like this:
 
 ```text
 <base_dir>/
