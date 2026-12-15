@@ -2,7 +2,7 @@
 * **[Home](Home)**
 * **[Training & Dataset Pipeline](https://github.com/JordanChrestensen/MachineLearningOil/wiki/Training-and-Dataset.md)**
 * **[Geospatial & Math Pipeline](https://github.com/JordanChrestensen/MachineLearningOil/wiki/Geospatial%E2%80%90and%E2%80%90Math%E2%80%90Pipeline.md)**
-* **[Simulator & Desmos](Simulator-and-Desmos)**
+* **[Simulator & Desmos](https://github.com/JordanChrestensen/MachineLearningOil/wiki/Simulator%E2%80%90and%E2%80%90Desmos.md)**
 * **[Edge Inference & Telemetry](Edge-Inference-and-Telemetry)**
 
 ### Repository Scripts
