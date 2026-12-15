@@ -11,7 +11,7 @@ This guide explains the complete workflow for **MachineLearningOil**, starting f
 - **SegFormer-B2 (`nvidia/mit-b2`)**
   SegFormer-B2 is a pre-trained vision transformer model created by NVIDIA. Instead of training a neural network from zero (which requires massive datasets and weeks of compute), we start with `nvidia/mit-b2` which already understands edges, textures, and shapes, and fine-tune it on our aerial oil spill images.
 - **Multiple File Formats (`.txt` → `.png` → PyTorch → `.onnx` → `.engine`)**
-  1. **YOLO `.txt` polygons** (exported from Roboflow) are human-readable lists of outline coordinates—easy to draw in a web browser, but not what SegFormer expects during training.
+  1. **YOLO `.txt` polygons** (exported from Roboflow) are human-readable lists of outline coordinates, that are easy to draw in a web browser, but not what SegFormer expects during training.
   2. **Binary `.png` masks** are black-and-white images where pixel value `0` = water and `1` = oil. SegFormer compares its predictions directly against these masks while learning.
   3. **PyTorch weights (`segformer-oil-spill-final`)** are the trained model files saved on your desktop PC.
   4. **ONNX (`segformer_oil.onnx`)** is a universal neural network exchange format that bridges PyTorch on your desktop PC to NVIDIA's deployment tools.
