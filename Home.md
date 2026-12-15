@@ -2,7 +2,7 @@
 
 Welcome to the technical documentation for **MachineLearningOil**, the detection, geospatial targeting, and edge-deployment pipeline for the autonomous aerial oil spill detection and physical water sampling.
 
-While the main repository [README](https://github.com/JordanChrestensen/MachineLearningOil#readme) covers quick-start installation and CLI commands, this wiki documents how the system fits together, the math behind spill targeting and GPS projection, the simulation and Desmos tools, and the edge deployment workflow.
+While the main repository [README](https://github.com/JordanChrestensen/MachineLearningOil#readme) covers quick-start installation and CLI commands, this wiki documents how the system fits together, the math behind spill targeting and GPS projection, the simulation and my personal Desmos tools, and the edge deployment workflow.
 
 ---
 
