@@ -7,7 +7,7 @@ This guide explains the complete workflow for **MachineLearningOil**, starting f
 ## Core Concepts
 
 - **Semantic Segmentation**
-  Unlike standard object detection (which draws a rectangular box around an object), **semantic segmentation** classifies **every single pixel** in an image. For this project, the model looks at an aerial drone photo and decides for every pixel whether it is **water/background (`0`)** or **oil spill (`1`)**.
+  Unlike standard object detection (which draws a rectangular box around an object), semantic segmentation classifies every single pixel in an image. For this project, the model looks at an aerial drone photo and decides for every pixel whether it is **water/background (`0`)** or **oil spill (`1`)**.
 - **SegFormer-B2 (`nvidia/mit-b2`)**
   SegFormer-B2 is a pre-trained vision transformer model created by NVIDIA. Instead of training a neural network from zero (which requires massive datasets and weeks of compute), we start with `nvidia/mit-b2` which already understands edges, textures, and shapes, and fine-tune it on our aerial oil spill images.
 - **Multiple File Formats (`.txt` → `.png` → PyTorch → `.onnx` → `.engine`)**
@@ -15,7 +15,7 @@ This guide explains the complete workflow for **MachineLearningOil**, starting f
   2. **Binary `.png` masks** are black-and-white images where pixel value `0` = water and `1` = oil. SegFormer compares its predictions directly against these masks while learning.
   3. **PyTorch weights (`segformer-oil-spill-final`)** are the trained model files saved on your desktop PC.
   4. **ONNX (`segformer_oil.onnx`)** is a universal neural network exchange format that bridges PyTorch on your desktop PC to NVIDIA's deployment tools.
-  5. **TensorRT Engine (`segformer_oil.engine`)** is a hardware-locked, ultra-fast model compiled specifically for the GPU inside the **NVIDIA Jetson Orin Nano**.
+  5. **TensorRT Engine (`segformer_oil.engine`)** is a hardware-locked, ultra-fast model compiled specifically for the GPU inside the NVIDIA Jetson Orin Nano.
 
 ---
 
