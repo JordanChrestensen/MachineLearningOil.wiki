@@ -1,6 +1,6 @@
 # Geospatial & Mathematical Pipeline
 
-This page explains the math behind turning a raw drone photo into a real-world GPS sampling coordinate in [`mathstuff.py`](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/mathstuff.py).
+This is the math behind transforming a raw drone photo into GPS coordinate in [`mathstuff.py`](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/mathstuff.py).
 ---
 
 ## End-to-End Math Pipeline Overview
@@ -18,10 +18,10 @@ This page explains the math behind turning a raw drone photo into a real-world G
 
 ## 1. From Raw Model Outputs to Pixel Probabilities
 
-When **SegFormer-B2** processes an aerial image, it does not directly output "oil" or "water." Instead, it outputs **logits**, raw unscaled scores for each class at a reduced spatial resolution (typically $1/4$ of the input image size).
+When **SegFormer-B2** processes an aerial image, it does not directly output "oil" or "water." Instead, it outputs **logits**: raw unscaled scores for each class at a reduced spatial resolution (typically $1/4$ of the input image size).
 
 ### 1A. Bilinear Interpolation (Resizing Back to Full Image Resolution)
-To line up the model's predictions with the original drone photo, the low-resolution logit grid is scaled back up using **bilinear interpolation**. For any target pixel $(x, y)$, its value is a weighted average of the four nearest grid points $(x_1, y_1)$, $(x_2, y_1)$, $(x_1, y_2)$, and $(x_2, y_2)$:
+To line up the model's predictions with the original drone photo, the low-resolution logit grid is scaled back up using **bilinear interpolation**. For any target pixel $(x, y)$, its value is a weighted average of the four nearest grid points: $(x_1, y_1)$, $(x_2, y_1)$, $(x_1, y_2)$, and $(x_2, y_2)$:
 
 $$f(x, y) \approx \frac{1}{(x_2 - x_1)(y_2 - y_1)} \begin{bmatrix} x_2 - x & x - x_1 \end{bmatrix} \begin{bmatrix} f(x_1, y_1) & f(x_1, y_2) \\ f(x_2, y_1) & f(x_2, y_2) \end{bmatrix} \begin{bmatrix} y_2 - y \\ y - y_1 \end{bmatrix}$$
 
@@ -63,7 +63,7 @@ $$A = \frac{1}{2} \left| \sum_{i=0}^{N-1} \left( x_i y_{i+1} - x_{i+1} y_i \righ
 
 ## 4. Finding the Best Sampling Spot (Euclidean Distance Transform)
 
-Aiming a drone at the geometric center of mass (centroid) of a crescent- or L-shaped oil spill can accidentally place the target in clean water outside the slick. Aiming near an edge is also risky because wind and waves shift thin boundaries.
+Aiming a drone at the geometric center of mass (centroid) of a crescent or L shaped oil spill can accidentally place the target in clean water outside the slick. Aiming near an edge is also risky because wind and waves shift thin boundaries.
 
 Instead, [`mathstuff.py`](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/mathstuff.py) uses the **Euclidean Distance Transform (EDT)**. For every interior oil pixel $\mathbf{p} = (u, v)$, EDT computes the straight-line distance to the nearest non-oil background pixel $\mathbf{b}$:
 
@@ -73,7 +73,7 @@ Selecting the global maximum:
 
 $$\mathbf{p}^* = \arg\max_{\mathbf{p} \in \text{Oil}} D(\mathbf{p})$$
 
-places the target at the **center of the largest circle that fits completely inside the oil spill**—maximizing the safety margin from clean water in every direction.
+This places the target at the center of the largest circle that fits completely inside the oil spill which maximizes the safety margin or distance from clean water in every direction.
 
 ---
 
@@ -81,7 +81,7 @@ places the target at the **center of the largest circle that fits completely ins
 
 To find where a target pixel $(u, v)$ sits on the water surface, the camera is modeled as a **3D pinhole camera** floating at altitude $h$ above a flat horizontal water plane.
 
-### 5A. Pixel Coordinates to a 3D Camera Ray
+### 5A. Pixel Coordinates to 3D Camera Ray
 Using the image center $(c_x, c_y) = (W/2,\ H/2)$ and focal length in pixels $f(z)$ (scaled by optical/digital zoom factor $z$), pixel $(u, v)$ defines a 3D direction vector pointing out of the lens:
 
 $$\mathbf{r}_{\text{cam}} = \begin{bmatrix} \frac{u - c_x}{f(z)} \\ \frac{v - c_y}{f(z)} \\ 1 \end{bmatrix}$$
@@ -89,12 +89,12 @@ $$\mathbf{r}_{\text{cam}} = \begin{bmatrix} \frac{u - c_x}{f(z)} \\ \frac{v - c_
 When horizontal and vertical fields of view $\mathrm{FOV}_x, \mathrm{FOV}_y$ are known, $f_x = \frac{W}{2 \tan(\mathrm{FOV}_x / 2)}$ and $f_y = \frac{H}{2 \tan(\mathrm{FOV}_y / 2)}$.
 
 ### 5B. Rotating into the World Frame (East-North-Up)
-The camera ray is rotated from the gimbal/camera coordinate system into the real-world **East-North-Up (ENU)** frame using the drone's heading (yaw $\psi$) and gimbal pitch ($\theta$) and roll ($\phi$) (or attitude quaternion $\mathbf{q}$):
+The camera ray is rotated from the gimbal/camera coordinate system into the real-world **East-North-Up (ENU)** frame using the drone's heading (yaw $\psi$), gimbal pitch ($\theta$), and roll ($\phi$) (or attitude quaternion $\mathbf{q}$):
 
 $$\mathbf{d}_{\text{world}} = \mathbf{R}(\psi, \theta, \phi)\, \mathbf{r}_{\text{cam}} = \begin{bmatrix} d_E \\ d_N \\ d_U \end{bmatrix}$$
 
 ### 5C. Intersecting the Ray with the Water Surface
-Starting from the drone's position $\mathbf{p}_{\text{drone}} = (0, 0, h)$ in local ENU meters, points along the camera ray follow:
+Starting from the drone's position $\mathbf{p}_{\text{drone}} = (0, 0, h)$ in local ENU meters, points along the camera ray is given by:
 
 $$\mathbf{p}(t) = \begin{bmatrix} 0 \\ 0 \\ h \end{bmatrix} + t \begin{bmatrix} d_E \\ d_N \\ d_U \end{bmatrix}$$
 
@@ -102,17 +102,17 @@ Because the water surface sits at $z = 0$ (and the camera looks downward so $d_U
 
 $$t = -\frac{h}{d_U} \quad (t > 0)$$
 
-Multiplying $t$ by the horizontal ray components gives the exact ground offsets in meters East and North of the drone:
+Multiplying $t$ by the horizontal ray components gives the exact ground offsets in meters both East and North of the drone:
 
 $$\Delta E = t \cdot d_E, \qquad \Delta N = t \cdot d_N$$
 
-> **Practical Guardrail:** If the gimbal pitches near or above the horizon ($d_U \ge 0$), the ray never hits the water plane ($t \le 0$). [`mathstuff.py`](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/mathstuff.py) filters out rays at or above the horizon so shallow-pitch edge pixels do not produce invalid projections.
+> **Guardrail:** If the gimbal pitches near or above the horizon ($d_U \ge 0$), the ray never hits the water plane ($t \le 0$). [`mathstuff.py`](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/mathstuff.py) filters out rays at or above the horizon so shallow-pitch edge pixels do not produce invalid projections.
 
 ---
 
 ## 6. Converting Ground Meter Offsets to WGS-84 GPS Coordinates
 
-Once `ΔE` and `ΔN` are known in meters relative to the UAV's GPS position `(lat₀, lon₀)` (in degrees), small-distance geodetic conversion using Earth radius `R_earth ≈ 6,378,137 m` yields the target's latitude and longitude:
+Once `ΔE` and `ΔN` are known (in meters) relative to the UAV's GPS position `(lat₀, lon₀)` (in degrees), small-distance geodetic conversion using Earth radius `R_earth ≈ 6,378,137 m` yields the target's latitude and longitude:
 
 ```math
 \mathrm{lat}_{\mathrm{target}} = \mathrm{lat}_0 + \left(\frac{\Delta N}{R_{\mathrm{earth}}}\right) \frac{180}{\pi}
@@ -122,5 +122,5 @@ Once `ΔE` and `ΔN` are known in meters relative to the UAV's GPS position `(la
 \mathrm{lon}_{\mathrm{target}} = \mathrm{lon}_0 + \left(\frac{\Delta E}{R_{\mathrm{earth}} \cos\!\left(\mathrm{lat}_0 \cdot \frac{\pi}{180}\right)}\right) \frac{180}{\pi}
 ```
 
-- **Why `cos(lat₀)` is in the longitude formula:** Lines of latitude stay a constant distance apart from the equator to the poles, whereas lines of longitude converge toward the poles. Dividing by `cos(lat₀)` accounts for East-West narrowing at higher latitudes.
-- **Where these coordinates go next:** [`mathstuff.py`](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/mathstuff.py) plots `(lat_target, lon_target)` and the projected spill polygon onto an interactive **Folium** satellite map, and the onboard Jetson pipeline uses the same coordinates to generate MAVLink guided-mode waypoints for the **Pixhawk 6X**.
+- Lines of latitude stay a constant distance apart from the equator to the poles, whereas lines of longitude converge toward the poles. Dividing by `cos(lat₀)` accounts for East-West narrowing at higher latitudes.
+- From here: [`mathstuff.py`](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/mathstuff.py) plots $lat_{target}$, $lon_{target}$, and the projected spill polygon onto an interactive **Folium** satellite map. The future Jetson pipeline will use these same coordinates to generate MAVLink waypoints for the **Pixhawk 6X**.

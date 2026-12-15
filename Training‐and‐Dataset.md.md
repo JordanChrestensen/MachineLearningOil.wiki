@@ -6,13 +6,11 @@ This guide explains the complete workflow for **MachineLearningOil** from scratc
 
 ## Core Concepts
 
-Before running any code, here is how the pieces fit together:
-
-- **What is Semantic Segmentation?**
+- **Semantic Segmentation**
   Unlike standard object detection (which draws a rectangular box around an object), **semantic segmentation** classifies **every single pixel** in an image. For this project, the model looks at an aerial drone photo and decides for every pixel whether it is **water/background (`0`)** or **oil spill (`1`)**.
-- **What is SegFormer-B2 (`nvidia/mit-b2`)?**
+- **SegFormer-B2 (`nvidia/mit-b2`)**
   SegFormer-B2 is a pre-trained vision transformer model created by NVIDIA. Instead of training a neural network from zero (which requires massive datasets and weeks of compute), we start with `nvidia/mit-b2`—which already understands edges, textures, and shapes—and **fine-tune** it on our aerial oil spill images.
-- **Why Do We Have Multiple File Formats (`.txt` → `.png` → PyTorch → `.onnx` → `.engine`)?**
+- **Multiple File Formats (`.txt` → `.png` → PyTorch → `.onnx` → `.engine`)**
   1. **YOLO `.txt` polygons** (exported from Roboflow) are human-readable lists of outline coordinates—easy to draw in a web browser, but not what SegFormer expects during training.
   2. **Binary `.png` masks** are black-and-white images where pixel value `0` = water and `1` = oil. SegFormer compares its predictions directly against these masks while learning.
   3. **PyTorch weights (`segformer-oil-spill-final`)** are the trained model files saved on your desktop PC.
@@ -86,7 +84,6 @@ Extract Roboflow `.zip` archive and organize your base directory (`base_dir`) li
 
 > **Note on Roboflow Subfolders:** Roboflow exports usually split files into `train/images`, `train/labels`, `valid/images`, `valid/labels`, and `test/images`, `test/labels`. Either move or copy your images into `<base_dir>/images/` and your `.txt` files into `<base_dir>/labels/`, or update `img_dir` and `label_dir` inside [`formatdata.py`](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/formatdata.py) to match your folder paths. Every image filename must match its `.txt` filename (for example, `frame_001.jpg` paired with `frame_001.txt`).
 
-### Run [`formatdata.py`](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/formatdata.py)
 Open [`formatdata.py`](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/formatdata.py), update the path variables to match your local machine, and run:
 
 ```bash
@@ -97,9 +94,8 @@ When finished, you will have binary `.png` masks corresponding to your images. *
 
 ---
 
-## Step 3: Fine-Tuning SegFormer-B2 ([`trainmodel.py`](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/trainmodel.py))
+## Step 3: Fine-Tuning SegFormer-B2
 
-### What [`trainmodel.py`](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/trainmodel.py) Does
 [`trainmodel.py`](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/trainmodel.py) loads the pre-trained `nvidia/mit-b2` vision transformer from Hugging Face, sets up a 2-class segmentation head (`0` = background/water, `1` = oil spill), and trains the model on your formatted images and binary masks:
 
 - **Base Model**: `nvidia/mit-b2`
@@ -126,7 +122,7 @@ Once training finishes, verify that `./segformer-oil-spill-final/` contains your
 
 Before using a model on live or simulated mission data, check both its **quantitative metrics** and its **visual predictions**.
 
-### 4A. Dataset Metrics ([`viewmodeldata.py`](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/viewmodeldata.py))
+### 4A. Dataset Metrics 
 Run [`viewmodeldata.py`](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/viewmodeldata.py) to evaluate `./segformer-oil-spill-final/` across your dataset, generate `.png` metric plots, and export an Excel report:
 
 ```bash
@@ -139,7 +135,7 @@ How to interpret each metric:
 - **Recall**: Out of every true oil pixel in the ground-truth mask, what fraction did the model find? Lower recall points to missed oil slicks or clipped edges.
 - **mIoU (Mean Intersection over Union)**: Measures the overlap between predicted and ground-truth masks divided by their union, averaged across classes. Higher mIoU means more accurate spill boundaries.
 
-### 4B. Visual Testing UI ([`testmodel.py`](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/testmodel.py))
+### 4B. Visual Testing UI
 [`testmodel.py`](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/testmodel.py) starts a local Gradio web app on `0.0.0.0:7860` so you can test images interactively in your browser:
 
 ```bash
@@ -152,15 +148,15 @@ Open `http://<host-ip>:7860` (or `http://localhost:7860` on the same machine) to
 
 ## Step 5: Translating the Model to the NVIDIA Jetson Orin Nano
 
-### Why You Export to ONNX First and Compile on the Jetson
-Your desktop workstation runs standard PyTorch on a desktop GPU, while the UAV carries an **NVIDIA Jetson Orin Nano** for onboard edge inference. Because TensorRT `.engine` files are **locked to the specific GPU hardware and TensorRT version** that compiled them, you do not copy `.engine` files from a desktop GPU to the Jetson, instead, you export to **ONNX** on your workstation and compile the `.engine` directly on the **Jetson Orin Nano**.
+### Export ONNX First and Compile on the Jetson
+Desktop workstation runs standard PyTorch on a desktop GPU, while the UAV carries an **NVIDIA Jetson Orin Nano** for onboard edge inference. Because TensorRT `.engine` files are **locked to the specific GPU hardware and TensorRT version** that compiled them, you do not copy `.engine` files from a desktop GPU to the Jetson, instead, you export to **ONNX** on your workstation and compile the `.engine` directly on the **Jetson Orin Nano**.
 
-### What It Needs to Run On
+### What It Needs
 - **Export Workstation**: Python with `torch`, `transformers`, `onnx`, and `onnxscript` installed, plus your trained `./segformer-oil-spill-final/` directory.
 - **Target Edge Device**: **NVIDIA Jetson Orin Nano** with TensorRT installed (`libnvinfer-bin` / `/usr/src/tensorrt/bin/trtexec` available on `PATH` or invoked directly).
 - **Required ONNX Files Together**: Both `segformer_oil.onnx` and `segformer_oil.onnx.data` (when external weights are created) must be placed in the same working directory when `trtexec` parses the model.
 
-### 5A. Export PyTorch to ONNX ([`export_onnx.py`](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/export_onnx.py))
+### 5A. Export PyTorch to ONNX 
 On your training workstation, run:
 
 ```bash
@@ -194,7 +190,7 @@ On the Jetson Orin Nano, When I compiled `segformer_oil.engine` I achieved **82.
 
 ---
 
-## Common Troubleshooting for Beginners
+## Common Troubleshooting
 
 - **Missing file or folder errors (`FileNotFoundError`)**: Check that `base_dir`, `img_dir`, `label_dir`, and model paths inside [`formatdata.py`](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/formatdata.py), [`trainmodel.py`](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/trainmodel.py), and [`viewmodeldata.py`](https://github.com/JordanChrestensen/MachineLearningOil/blob/main/viewmodeldata.py) match your local directory layout.
 - **Mismatched image and label names**: Every file in `images/` (e.g., `photo_01.jpg`) needs a matching `.txt` polygon file in `labels/` (`photo_01.txt`).
