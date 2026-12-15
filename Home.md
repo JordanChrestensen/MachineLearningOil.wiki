@@ -11,7 +11,7 @@ While the main repository [README](https://github.com/JordanChrestensen/MachineL
 The pipeline connects aerial image capture to autonomous flight guidance across four stages:
 
 ```text
-[Aerial Camera / DJI Telemetry]
+[Aerial Camera / Drone Telemetry]
                │
                ▼
 [1. Semantic Segmentation]  ──► SegFormer-B2 (PyTorch → ONNX → TensorRT FP16)
@@ -23,4 +23,4 @@ The pipeline connects aerial image capture to autonomous flight guidance across 
 [3. Pixel-to-GPS Projection]──► Pinhole Ray-Casting + Quaternions + WGS-84 Conversion
                │
                ▼
-[4. GIS & Flight Guidance]  ──► Folium Satellite Overlays / MAVLink Guided Waypoints
+[4. GIS & Flight Guidance]  ──► Folium Satellite Overlays / MAVLink Guided Waypoints (coming next update)
