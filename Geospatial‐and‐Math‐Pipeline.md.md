@@ -5,7 +5,7 @@ This page explains the math behind turning a raw drone photo into a real-world G
 
 ## End-to-End Math Pipeline Overview
 
-| Stage | What It Does | Easy to Understand |
+| Stage | What It Does | Process |
 | :--- | :--- | :--- |
 | **1. Logits, Resizing & Softmax** | Turns raw AI outputs into a probability map matching the photo size | Converts network numbers into a `0%–100%` oil confidence score for every pixel |
 | **2. Binary Mask & Morphological Opening** | Thresholds probabilities and cleans up speckles | Removes tiny sun-glint noise and fills tiny pinholes in the oil slick |
